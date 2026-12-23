@@ -1,10 +1,5 @@
 # PolyBrik
 
-> **This fork: PolyBrik for Knulli.** It adds the **Anbernic RG35XX Pro** running [Knulli](https://knulli.org) as a target:
-> a key map for its buttons (Menu is the edit layer, Menu + A the action list) and a Ports launcher. Install guide, key map and
-> how to add other devices: [platforms/sdl/knulli/README.md](platforms/sdl/knulli/README.md). Everything below is the upstream
-> PolyBrik README by its author; the TrimUI Brick builds work as before. Upstream: <https://github.com/boorch/polybrik-public>.
-
 PolyBrik runs the Polyend Tracker firmware on the **TrimUI Brick** and **TrimUI Brick Pro** handhelds. It is a port of the open source [Polyend Tracker Community Edition](https://github.com/polyend/tracker-ce) (Tracker CE) firmware, built as the Tracker Mini variant, with the Polyend synth engines, stereo samples and the Tracker Mini audio engine.
 
 The firmware itself is unchanged in spirit: the pages, the pattern editor, the synths and the file formats are Polyend's. PolyBrik adds what a handheld without the Tracker's keyboard needs: a key map for the Brick's buttons, an on-screen action list for the eight screen keys the Mini has under its display, a legend strip that shows what every button does, and a display and audio layer for Linux.
