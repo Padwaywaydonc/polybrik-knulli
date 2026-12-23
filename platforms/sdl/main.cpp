@@ -13,6 +13,7 @@
 #include "core/sdlActionList.h"
 #include "SimClock.h"
 #include "io/Png.h"
+#include "io/PipeAudioOut.h"
 #include "io/WavAudioOut.h"
 #include "io/sdl/SdlAudioOut.h"
 #ifdef POLYBRIK_FBDEV
@@ -62,6 +63,7 @@ struct Options
     bool dumpDl = false;
     const char* keys = nullptr;
     const char* audioFile = nullptr;
+    const char* audioPipe = nullptr;   // --audio-pipe CMD: raw PCM to a command's stdin (Bluetooth on Knulli)
     bool noAudio = false;
     const char* device = nullptr;
     bool noLegend = false;
@@ -73,7 +75,7 @@ void usage(const char* argv0)
     fprintf(stderr,
             "usage: %s --sd DIR [--headless] [--fullscreen] [--scale N | --no-scale] [--quit-after MS] [--log FILE]\n"
             "          [--screenshot PATH] [--screenshot-at MS] [--dump-dl] [--keys SPEC]\n"
-            "          [--audio-file PATH | --no-audio] [--device brick|brickpro|rg35xxpro] [--no-legend]\n"
+            "          [--audio-file PATH | --audio-pipe CMD | --no-audio] [--device brick|brickpro|rg35xxpro] [--no-legend]\n"
             "          [--screenshot-strip PATH] [--no-window] [--from-ready] [--sim-clock]\n          [--generic-r4]\n",
             argv0);
     exit(2);
@@ -137,6 +139,8 @@ Options parseArgs(int argc, char** argv)
             o.keys = argv[++i];
         else if (!strcmp(argv[i], "--audio-file") && hasValue)
             o.audioFile = argv[++i];
+        else if (!strcmp(argv[i], "--audio-pipe") && hasValue)
+            o.audioPipe = argv[++i];
         else if (!strcmp(argv[i], "--no-audio"))
             o.noAudio = true;
         else if (!strcmp(argv[i], "--device") && hasValue)
@@ -148,7 +152,7 @@ Options parseArgs(int argc, char** argv)
         else
             usage(argv[0]);
     }
-    if (!o.sd || (o.audioFile && o.noAudio))
+    if (!o.sd || ((o.audioFile != nullptr) + (o.audioPipe != nullptr) + o.noAudio > 1))
         usage(argv[0]);
     return o;
 }
@@ -218,7 +222,7 @@ int main(int argc, char** argv)
     if (!opt.headless && !opt.noWindow)
         sdlFlags |= SDL_INIT_VIDEO;
 #endif
-    if (!opt.noAudio && !opt.audioFile)
+    if (!opt.noAudio && !opt.audioFile && !opt.audioPipe)
         sdlFlags |= SDL_INIT_AUDIO;
     if (SDL_Init(sdlFlags) != 0)
     {
@@ -258,6 +262,8 @@ int main(int argc, char** argv)
     {
         if (opt.audioFile)
             g_audioOut.reset(new WavAudioOut(audioHost, opt.audioFile));
+        else if (opt.audioPipe)
+            g_audioOut.reset(new PipeAudioOut(audioHost, opt.audioPipe));
         else
             g_audioOut.reset(new SdlAudioOut(audioHost));
         if (!g_audioOut->start())
