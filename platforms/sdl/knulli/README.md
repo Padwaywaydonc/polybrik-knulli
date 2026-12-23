@@ -71,14 +71,33 @@ channels, effects dropped). XM and S3M are not supported. Copy them into `polybr
 Knulli network share. Check a song's license before sharing it; The Mod Archive (modarchive.org)
 shows one on each song's page.
 
+## Bluetooth headphones
+
+1. Pair them once in Knulli: main menu > controller & Bluetooth settings > pair Bluetooth devices,
+   with the headphones in pairing mode (AirPods: open the case, hold the button on its back until
+   the light flashes white). Then pick them as the audio output in Knulli's sound settings.
+2. Connect them, then start PolyBrik. The log (`/userdata/polybrik/log.txt`) says
+   `audio: bluetooth sink ...`.
+
+PolyBrik then sends its sound to Knulli's sound server (PipeWire, through `pw-cat`) instead of
+driving the speaker itself. Bluetooth headphones lag, AirPods typically 0.2-0.3 s: fine for
+listening, arranging and sound design, late for playing parts in live. Use the speaker or wired
+headphones for that.
+
+To choose the output yourself, write one word to `/userdata/polybrik/audio.txt` and restart
+PolyBrik: `speaker` (always the speaker), `pipewire` (Knulli's selected output through PipeWire,
+the Bluetooth path without headphones). Delete the file to go back to picking automatically.
+
 ## Known limitations
 
 - As on the Brick: no MIDI, no USB audio or storage, no audio input (the sample recorder records silence).
 - No Menu module grid: pages are reached with Menu + D-pad (Fn keys) or the File / Config pages.
 - No screen scale toggle (the Brick's L4 + Menu): the 800 x 480 firmware screen is stretched to the
   RG35XX Pro's 640 px width, with the legend strip below.
-- While PolyBrik runs, Knulli's sound server is paused (the app drives the sound chip directly); it resumes
-  when you quit. Bluetooth audio is not supported.
+- On the speaker and wired headphones, Knulli's sound server is paused while PolyBrik runs (the app
+  drives the sound chip directly, for the lowest delay); it resumes when you quit.
+- Bluetooth audio is picked when PolyBrik starts: connect the headphones first, and restart PolyBrik
+  after connecting or disconnecting them. Bluetooth adds delay (see below).
 - Only the RG35XX Pro is mapped. Other H700 Anbernics (RG35XX Plus / H / SP, RG40XX) will likely run it with
   small key-map changes: see Contributing.
 
