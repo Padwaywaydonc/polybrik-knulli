@@ -182,9 +182,36 @@ static const JoySource kBrickProSources[] = {
     { "wheel_x", JoyKind::Wheel, 3, 0 },
     { "wheel_y", JoyKind::Wheel, 4, 0 },
 };
+// Anbernic RG35XX Pro on Knulli (Allwinner H700). Raw indices as SDL 2 numbers them: b0-b2 are
+// the power and volume keys, then the pad from b3. They match Knulli's gamecontrollerdb entry
+// for this controller (GUID 19000000010000000100000000010000) and were checked on the device
+// by injecting each key code. L2 / R2 are digital buttons. No sticks, no L4 / R4: the Menu
+// button is the mod key (L4), and Menu + A opens the action list (R4) through a mod override.
+static const JoySource kRg35xxProSources[] = {
+    { "dpad_up", JoyKind::Hat, 0, SDL_HAT_UP },
+    { "dpad_down", JoyKind::Hat, 0, SDL_HAT_DOWN },
+    { "dpad_left", JoyKind::Hat, 0, SDL_HAT_LEFT },
+    { "dpad_right", JoyKind::Hat, 0, SDL_HAT_RIGHT },
+    { "east", JoyKind::Button, 3, 0 },
+    { "south", JoyKind::Button, 4, 0 },
+    { "west", JoyKind::Button, 5, 0 },
+    { "north", JoyKind::Button, 6, 0 },
+    { "l1", JoyKind::Button, 7, 0 },
+    { "r1", JoyKind::Button, 8, 0 },
+    { "select", JoyKind::Button, 9, 0 },
+    { "start", JoyKind::Button, 10, 0 },
+    { "f1", JoyKind::Button, 11, 0 },   // the Menu button
+    { "l2", JoyKind::Button, 13, 0 },
+    { "r2", JoyKind::Button, 14, 0 },
+};
+static const ModOverride kRg35xxProOverrides[] = {
+    { "east", "list" }, // Menu + A: the action list (the Brick's R4)
+};
 const BrickDevice kBrickDevices[] = {
     { "brick", kBrickSources, sizeof(kBrickSources) / sizeof(kBrickSources[0]) },
     { "brickpro", kBrickProSources, sizeof(kBrickProSources) / sizeof(kBrickProSources[0]) },
+    { "rg35xxpro", kRg35xxProSources, sizeof(kRg35xxProSources) / sizeof(kRg35xxProSources[0]),
+      kRg35xxProOverrides, sizeof(kRg35xxProOverrides) / sizeof(kRg35xxProOverrides[0]) },
 };
 const size_t kBrickDeviceCount = sizeof(kBrickDevices) / sizeof(kBrickDevices[0]);
 
@@ -212,6 +239,15 @@ const JoySource* joySource(const BrickDevice& dev, const char* input)
         if (!strcmp(dev.sources[i].input, input))
             return &dev.sources[i];
     return nullptr;
+}
+
+const char* target(const BrickDevice& dev, const BrickBinding& row, bool modHeld)
+{
+    if (modHeld)
+        for (size_t i = 0; i < dev.modOverrideCount; i++)
+            if (!strcmp(dev.modOverrides[i].input, row.input))
+                return dev.modOverrides[i].mod;
+    return row.target(modHeld);
 }
 
 int miniIndex(const char* id, size_t len)

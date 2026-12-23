@@ -59,3 +59,19 @@ Both devices have two buttons under the screen: printed L4 / R4 on the Brick Pro
 
 ## Ideas (post-MVP)
 - Haptic ticks on the jog wheel, Pro only. Not checked: whether the Brick's haptics setting drives a motor reachable from a pak; needs its own device probe.
+
+## Anbernic RG35XX Pro (Knulli)
+Device `rg35xxpro` (`kRg35xxProSources`, `--device rg35xxpro` or `DEVICE=rg35xxpro`). The pad starts at b3 (SDL numbers the power and volume keys b0-b2); the indices match Knulli's gamecontrollerdb entry for GUID `19000000010000000100000000010000` and were checked on the device by injecting each key code.
+
+| RG35XX Pro input | SDL | Brick input it stands for |
+|---|---|---|
+| A (east) | b3 | east |
+| B (south) | b4 | south |
+| Y (west) | b5 | west |
+| X (north) | b6 | north |
+| L1 / R1 | b7 / b8 | l1 / r1 |
+| Select / Start | b9 / b10 | select / start (the power chord is unchanged) |
+| Menu | b11 | **f1 (L4)** |
+| L2 / R2 | b13 / b14 (digital buttons) | l2 / r2 |
+
+No R4, Menu key, sticks or stick clicks. One mod override (`kRg35xxProOverrides`): **Menu + A sends `list`** (the Brick's R4; L4 + A is spare on the Brick, which keeps it unbound). Lost compared with the Brick: the Mini Menu key (module grid; Menu + D-pad Fn keys reach the pages) and the L4 + Menu screen scale toggle. The legend uses `Legend::kRg35xxPro` (eight key cells, Menu printed for f1, its own hint lines, "list" on A while Menu is held).
