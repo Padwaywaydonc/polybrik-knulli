@@ -1,0 +1,16 @@
+Rainy Keys: lo-fi hip hop, 80 BPM, D minor, about 1.5 minutes. Chords Dm7 - G7 - Cmaj7 - A7.
+
+Open it: File > Import Mod > Rainy_Keys.it (replaces the open project; save yours first).
+
+  Pattern 1  intro: piano chords and strings
+  Pattern 2  verse: sidestick groove, sine bass
+  Pattern 3  hook: snare groove, ride, piano melody
+  Pattern 4  break: bass, piano, strings
+  Song       1 2 2 3 4 3 1
+
+  Track 1 kick          Track 4 sine bass
+  Track 2 snare / stick Track 5-7 piano chord (three notes, each on its own track)
+  Track 3 hat, ride     Track 8 strings, piano melody
+
+Look at tracks 5-7: a chord in a tracker is several tracks playing on the same row.
+Made from the PolyBrik factory samples by platforms/sdl/demo/make_demo_it.py; public domain (CC0).

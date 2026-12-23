@@ -72,7 +72,16 @@ public:
         const char* modHint;   // the hint while the mod key (f1) is held
         const Chord* chords;
         int chordCount;
+        // Font heights in px for labels, row-0 names, row-1 names and the hint line; the nearest
+        // firmware font is used. 0 keeps the Brick's font. A narrow screen shrinks the strip
+        // (1024 -> 640 px on the RG35XX Pro), so bigger fonts keep it readable there.
+        int labelPx, namePx, keyNamePx, hintPx;
+        // Strip size and layout (0 = the Brick's 1024 x 154). Drawn smaller, the strip is shrunk
+        // less on a narrow screen: 800 x 120 on the RG35XX Pro becomes 640 x 96, as the canvas.
+        int w, h, cellH, lineH, labelY, nameY;
     };
+    int width() const { return lw; }
+    int height() const { return lh; }
     static const Profile kRg35xxPro;
     void setProfile(const Profile& p);
     struct Page { const char* id; const char* title; };
@@ -89,6 +98,11 @@ private:
     const Cell* cells = kKeys;
     const Profile* profile = nullptr;
     const char* chordFor(const char* modifier, const char* input) const;
+    int fontFor(EveEmu& emu, int px, int fallback);   // nearest firmware font to px, or fallback
+    bool fontsLogged = false;
+    int lw = W, lh = H, cellH_ = 0, lineH_ = 0, labelY_ = 0, nameY_ = 0, rowY_[3] = { 0, 0, 0 };
+    Clip shoulderCell(int k) const;   // row 0 cell k in the current layout
+    Clip hintCell() const;            // row 2 in the current layout
     Clip cellRect(int c) const;   // row 1 cell c of the current cells
     template <class Row>
     static const char* base(const Row* rows, size_t count, const char* input)
