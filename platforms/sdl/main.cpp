@@ -347,7 +347,7 @@ int main(int argc, char** argv)
             if (out)
             {
                 if (showLegend)
-                    out->presentStrip(legend.pixels(), Legend::W, Legend::H);
+                    out->presentStrip(legend.pixels(), legend.width(), legend.height());
                 out->present(canvas);
             }
         }

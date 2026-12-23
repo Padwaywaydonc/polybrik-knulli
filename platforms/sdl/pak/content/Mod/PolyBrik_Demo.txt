@@ -1,0 +1,18 @@
+PolyBrik Demo: a short song (about 1 minute, 100 BPM, A minor) to look at how a Tracker project is built.
+
+Open it: File > Import Mod > PolyBrik_Demo.it > Enter. It replaces the open project (save yours first);
+keep it with File > Save As. Then press Play on the Pattern screen, or Song Play on the Song screen.
+
+  Pattern 1  intro: pad and soft hats, a tom fill into the beat
+  Pattern 2  groove: kick, clap, hats, saw bass, pad
+  Pattern 3  full: the groove plus a Rhodes melody and a crash
+  Pattern 4  breakdown: bass, pad and a second melody, tom fill back in
+  Song       1 2 3 3 4 3 2
+
+  Track 1 kick (and tom fills)   Track 5 bass
+  Track 2 clap                   Track 6-7 pad (two notes of each chord)
+  Track 3 closed hat             Track 8 Rhodes melody
+  Track 4 open hat, crash
+
+Made from the PolyBrik factory samples (their license: Samples/PolyBrik Factory/LICENSE.txt) by
+platforms/sdl/demo/make_demo_it.py. The song itself is public domain (CC0): use it as you like.

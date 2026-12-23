@@ -130,8 +130,46 @@ void FbdevDisplayOut::present(const Canvas& canvas)
         canvasY = wantY;
         stripDirty = true;
     }
+    // Stretched onto a screen narrower than the canvas (800 -> 640 px on the RG35XX Pro): bilinear,
+    // so thin strokes of the firmware's text are not dropped as nearest neighbour drops columns.
+    if (!unscaled && xres < cw)
+    {
+        if ((int)bx0.size() != xres || bxCw != cw)
+        {
+            bx0.resize(xres); bfx.resize(xres); bxCw = cw;
+            for (int x = 0; x < xres; x++)
+            {
+                const int fp = (int)(((2LL * x + 1) * cw * 128) / xres) - 128;   // centre of x in the canvas, 8.8 fixed point
+                const int f = fp < 0 ? 0 : fp;
+                bx0[x] = std::min(f >> 8, cw - 2);
+                bfx[x] = (uint16_t)(f >> 8 >= cw - 1 ? 256 : f & 255);
+            }
+        }
+        for (int y = 0; y < canvasH; y++)
+        {
+            uint32_t* row = &frame[(size_t)(canvasY + y) * xres];
+            int fp = (int)(((2LL * y + 1) * ch * 128) / canvasH) - 128;
+            if (fp < 0) fp = 0;
+            const int sy = std::min(fp >> 8, ch - 2);
+            const uint32_t fy = fp >> 8 >= ch - 1 ? 256 : fp & 255;
+            const uint32_t* a = src + (size_t)sy * cw;
+            const uint32_t* b = a + cw;
+            for (int x = 0; x < xres; x++)
+            {
+                const int x0 = bx0[x];
+                const uint32_t fx = bfx[x];
+                auto mix = [](uint32_t p, uint32_t q, uint32_t f) {   // (p * (256 - f) + q * f) / 256, per channel
+                    const uint32_t rb = (((p & 0xFF00FF) * (256 - f) + (q & 0xFF00FF) * f) >> 8) & 0xFF00FF;
+                    const uint32_t g = (((p & 0x00FF00) * (256 - f) + (q & 0x00FF00) * f) >> 8) & 0x00FF00;
+                    return rb | g;
+                };
+                const uint32_t v = 0xFF000000u | mix(mix(a[x0], a[x0 + 1], fx), mix(b[x0], b[x0 + 1], fx), fy);
+                row[x] = direct ? v : pack(v, lut, roff, goff, boff, toff);
+            }
+        }
+    }
     int lastSy = -1;
-    for (int y = 0; y < canvasH; y++)
+    for (int y = 0; !(!unscaled && xres < cw) && y < canvasH; y++)
     {
         uint32_t* row = &frame[(size_t)(canvasY + y) * xres];
         const int sy = y * ch / canvasH;

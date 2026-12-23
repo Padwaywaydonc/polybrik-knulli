@@ -45,6 +45,9 @@ private:
     int stripW = 0, stripH = 0;
     std::vector<uint32_t> stripSrc;   // the strip as the legend drew it; strip is it fitted to the screen
     int srcW = 0, srcH = 0;
+    std::vector<int> bx0;          // bilinear: left canvas column per screen column
+    std::vector<uint16_t> bfx;     // and the weight of the column after it (0-256)
+    int bxCw = 0;
     uint8_t lut[256];       // brightness, per channel
     bool identity = true;
     bool blank = false;

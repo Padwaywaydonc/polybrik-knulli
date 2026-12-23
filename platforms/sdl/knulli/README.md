@@ -44,6 +44,20 @@ highlighted entry directly.
 The rest of the firmware works as in the Polyend Tracker Mini manual. See the main
 [README](../../../README.md) for the Brick key map this one is based on.
 
+## Demo song
+
+New to trackers? Load the demo: **File > Import Mod > PolyBrik_Demo.it > B (Enter)**. It replaces the
+open project, so save yours first, and keep the demo with File > Save As. Press Start to play the
+pattern, or go to the Song screen and press Song Play for the whole song (about a minute).
+
+A tracker reads top to bottom: each row is a step (a 16th note here), each column a track. A row
+holds a note (C5), the instrument number (01-09) and an effect such as V 39 (volume). Patterns are
+4 bars long; the Song screen lists the order they play in (1 2 3 3 4 3 2). Read
+`Mod/PolyBrik_Demo.txt` on the SD card for what each track and pattern does.
+
+The demo is built from the factory samples by `platforms/sdl/demo/make_demo_it.py` (an Impulse
+Tracker file, the format Tracker CE imports), and is public domain.
+
 ## Known limitations
 
 - As on the Brick: no MIDI, no USB audio or storage, no audio input (the sample recorder records silence).

@@ -4,6 +4,7 @@
 #include "eve/EveEmu.h"
 
 #include <cstdio>
+#include <cstdlib>
 
 // display.cpp loads five fonts at handles i + 1: 1 regular 14 px, 2 regular/light 17 px,
 // 3 bold 14, 4 bold 17, 5 regular 12 (Roboto Mono or Liberation Sans by the firmware's
@@ -64,17 +65,52 @@ static const Legend::Chord kRg35xxProChords[] = {
 };
 const Legend::Profile Legend::kRg35xxPro = {
     kRg35xxProCells, (int)(sizeof(kRg35xxProCells) / sizeof(kRg35xxProCells[0])),
-    "hold Y, A or Menu to see its shortcuts   Menu+A: action list   Select+Start 2 s: quit",
-    "List: Left/Right pick, Menu next page, shoulders nudge, B runs, Menu+A closes",
-    "Menu held: amber names are its shortcuts (A opens the action list)",
+    "hold Y, A or Menu: shortcuts   Menu+A: action list   Select+Start 2s: quit",
+    "List: Left/Right pick, shoulders nudge, B runs, Menu next page, Menu+A closes",
+    "Menu held: amber names are its shortcuts, A opens the action list",
     kRg35xxProChords, (int)(sizeof(kRg35xxProChords) / sizeof(kRg35xxProChords[0])),
+    20, 30, 28, 18,
+    800, 120, 44, 24, 2, 20,
 };
+
+int Legend::fontFor(EveEmu& emu, int px, int fallback)
+{
+    if (!profile || px <= 0) return fallback;
+    int best = fallback, bestDiff = 1 << 30;
+    for (int h = 0; h < 32; h++)
+    {
+        const FontDesc& f = emu.font(h);
+        if (!f.valid) continue;
+        const int d = abs((int)f.height - px);
+        if (d < bestDiff) { best = h; bestDiff = d; }
+    }
+    return best;
+}
 
 void Legend::setProfile(const Profile& p)
 {
     profile = &p;
     cells = p.cells;
     keyCount = p.cellCount < kKeyCount ? p.cellCount : kKeyCount;
+    if (p.w > 0 && p.h > 0)
+    {
+        lw = p.w; lh = p.h; cellH_ = p.cellH; lineH_ = p.lineH; labelY_ = p.labelY; nameY_ = p.nameY;
+        rowY_[0] = 2; rowY_[1] = rowY_[0] + cellH_ + 2; rowY_[2] = rowY_[1] + cellH_ + 2;
+        cv = Canvas(lw, lh);
+        cv.clear(0);
+    }
+}
+
+Clip Legend::shoulderCell(int k) const
+{
+    if (lw == W && lh == H) return shoulderRect(k);
+    return Clip{ k * (lw / 4) + kGap / 2, rowY_[0], lw / 4 - kGap, cellH_ };
+}
+
+Clip Legend::hintCell() const
+{
+    if (lw == W && lh == H) return hintRect();
+    return Clip{ kGap / 2, rowY_[2], lw - kGap, lineH_ };
 }
 
 const char* Legend::chordFor(const char* modifier, const char* input) const
@@ -88,11 +124,12 @@ const char* Legend::chordFor(const char* modifier, const char* input) const
 
 Clip Legend::cellRect(int c) const
 {
-    const int unit = W / (keyCount + 1);   // the D-pad cell is two units wide
+    const bool brick = lw == W && lh == H;
+    const int unit = lw / (keyCount + 1);   // the D-pad cell is two units wide
     int x = 0;
     for (int i = 0; i < c; i++) x += !strcmp(cells[i].input, "dpad") ? 2 * unit : unit;
     const int w = !strcmp(cells[c].input, "dpad") ? 2 * unit : unit;
-    return Clip{ x + kGap / 2, kRowY[1], w - kGap, kCellH };
+    return Clip{ x + kGap / 2, brick ? kRowY[1] : rowY_[1], w - kGap, brick ? kCellH : cellH_ };
 }
 static const char* const kIdleHint = "hold Y, A, L4 or Menu to see its shortcuts   R4: action list   Select+Start 2 s: quit";
 static const char* const kListHint = "List: Left/Right pick, L4 next page, shoulders nudge, Enter runs, R4 closes";
@@ -159,13 +196,26 @@ void Legend::draw(EveEmu& emu, const char* const shoulders[4], const char* const
     const char* held[33];
     for (int i = 0; i < heldCount; i++) held[i] = heldIn[i];
     if (modHeld) held[heldCount++] = InputMap::kModInput;
-    Paint box{ kBox, 255, BF_ONE, BF_ZERO, Clip{ 0, 0, W, H } };
+    const int labelFont = fontFor(emu, profile ? profile->labelPx : 0, kFont);
+    const int nameFont0 = fontFor(emu, profile ? profile->namePx : 0, kNameFont);
+    const int keyNameFont = fontFor(emu, profile ? profile->keyNamePx : 0, kKeyNameFont);
+    const int hintFont = fontFor(emu, profile ? profile->hintPx : 0, kHintFont);
+    if (profile && !fontsLogged)
+    {
+        fontsLogged = true;
+        fprintf(stderr, "legend fonts:");
+        for (int h = 0; h < 32; h++)
+            if (emu.font(h).valid) fprintf(stderr, " %d:%dpx", h, (int)emu.font(h).height);
+        fprintf(stderr, " -> label %d, name %d, key %d, hint %d\n", labelFont, nameFont0, keyNameFont, hintFont);
+    }
+    Paint box{ kBox, 255, BF_ONE, BF_ZERO, Clip{ 0, 0, lw, lh } };
+    const int labelY = lw == W && lh == H ? kLabelY : labelY_, nameY = lw == W && lh == H ? kNameY : nameY_;
     auto cell = [&](const Clip& r, uint32_t bg, const char* label, uint32_t labelCol, const char* name, uint32_t nameCol, int nameFont) {
         box.rgb = bg;
         cv.rect(r.x, r.y, r.x + r.w, r.y + r.h, 0, box);
         const Clip in{ r.x + 2, r.y, r.w - 4, r.h };
-        if (label) text(emu, kFont, r.x + 4, r.y + kLabelY, label, labelCol, in);
-        if (name) text(emu, nameFont, r.x + 4, r.y + kNameY, name, nameCol, in);
+        if (label) text(emu, labelFont, r.x + 4, r.y + labelY, label, labelCol, in);
+        if (name) text(emu, nameFont, r.x + 4, r.y + nameY, name, nameCol, in);
     };
     const Modifier* mod = activeModifier(held, heldCount);
     // A cell: amber while it is the held modifier, else its chord name in amber or its key in white.
@@ -178,12 +228,12 @@ void Legend::draw(EveEmu& emu, const char* const shoulders[4], const char* const
         cell(r, kBox, label, kLabel, c ? c : base, c ? kChordName : kName, nameFont);
     };
 
-    for (int k = 0; k < 4; k++) keyCell(shoulderRect(k), kShoulders[k], shoulders[k], kNameFont);   // row 0
+    for (int k = 0; k < 4; k++) keyCell(shoulderCell(k), kShoulders[k], shoulders[k], nameFont0);   // row 0
     for (int c = 0; c < keyCount; c++)                                                               // row 1
-        keyCell(cellRect(c), cells[c], keys[c], kKeyNameFont);
+        keyCell(cellRect(c), cells[c], keys[c], keyNameFont);
 
     // row 2: page and hint
-    const Clip f = hintRect();
+    const Clip f = hintCell();
     box.rgb = kBox;
     cv.rect(f.x, f.y, f.x + f.w, f.y + f.h, 0, box);
     char line[256];
@@ -196,7 +246,7 @@ void Legend::draw(EveEmu& emu, const char* const shoulders[4], const char* const
     if (plain)   // the hints name the under-screen buttons as the Pro prints them
         for (char* p = line; p[0] && p[1]; p++)
             if ((p[0] == 'L' || p[0] == 'R') && p[1] == '4') p[1] = '3';
-    text(emu, kHintFont, f.x + 4, f.y + 3, line, hint == idleHint ? kLabel : kChordName, Clip{ f.x + 2, f.y, f.w - 4, f.h });
+    text(emu, hintFont, f.x + 4, f.y + 3, line, hint == idleHint ? kLabel : kChordName, Clip{ f.x + 2, f.y, f.w - 4, f.h });
 }
 
 // The glyph blit EveEmu::expandText does through the display list, done directly: the
