@@ -1,0 +1,20 @@
+Night Shift: techno, 126 BPM, G minor, about 1 minute. Every one of the 8 tracks is busy.
+
+Open it: File > Import Mod > Night_Shift.it (replaces the open project; save yours first).
+
+  Pattern 1  intro: kick and 16th hats
+  Pattern 2  build: clap, open hats, rim/clave, rolling bass, snare roll into the drop
+  Pattern 3  drop: everything, with rave stabs and the acid line
+  Pattern 4  breakdown: no kick, long stabs, sparse acid, snare roll back in
+  Pattern 5  drop 2: ride instead of rim, a busier acid line
+  Pattern 6  outro: the kick drops out in the last bar
+  Song       1 2 3 3 4 5 5 6
+
+  Track 1 kick (four on the floor)     Track 5 rim and clave, or ride
+  Track 2 clap, snare rolls            Track 6 rolling bass (skips the kick, octave on the last 16th)
+  Track 3 closed hat (16ths, accents)  Track 7 rave stab (a whole minor chord in one sample)
+  Track 4 open hat, crash              Track 8 acid line
+
+Things to try: mute tracks on the Pattern page to hear each part alone, change the bass notes on
+track 6, or copy pattern 3 and write your own acid line on track 8.
+Made from the PolyBrik factory samples by platforms/sdl/demo/make_demo_it.py; public domain (CC0).

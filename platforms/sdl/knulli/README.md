@@ -46,7 +46,7 @@ The rest of the firmware works as in the Polyend Tracker Mini manual. See the ma
 
 ## Demo songs
 
-Three short songs ship in `Mod/` on the SD card. Load one with **File > Import Mod > the song > B
+Four short songs ship in `Mod/` on the SD card. Load one with **File > Import Mod > the song > B
 (Enter)**: File is Y held, then Menu + Down, and Import Mod is in the Menu + A list. Importing
 replaces the open project, so save yours first, and keep a song with File > Save As. Start plays
 the pattern; for the whole song, open the Song page (Y held, Menu + Up) and pick Song Play.
@@ -56,6 +56,7 @@ the pattern; for the whole song, open the Song page (Y held, Menu + Up) and pick
 | `PolyBrik_Demo.it` | 100 BPM groove, A minor | a song built up from intro to full to breakdown |
 | `Rainy_Keys.it` | 80 BPM lo-fi hip hop, D minor | chords spread over three tracks, ghost notes, volume dynamics |
 | `Square_Run.it` | 140 BPM chiptune, E minor | single-cycle waves as synths, a chord as a fast arpeggio |
+| `Night_Shift.it` | 126 BPM techno, G minor | all 8 tracks busy: rolling bass, rave stab, acid line, 6 patterns |
 
 A tracker reads top to bottom: each row is a step (a 16th note here), each column a track. A row
 holds a note (C5), the instrument number (01-09) and an effect such as V 39 (volume). Patterns are

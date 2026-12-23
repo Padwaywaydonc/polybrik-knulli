@@ -343,11 +343,90 @@ def chip(S, dst):
     song.write(pats, [0, 1, 2, 2, 3, 2, 1], dst)
 
 
+def techno(S, dst):
+    """Night Shift: 126 BPM techno in G minor, all 8 tracks busy; 909 drums, rolling bass, rave stab, acid."""
+    song = Song("Night Shift", 126, [
+        ("Kick 909",    shape(S("PERCUSSIVE/9O9/9O9_BD2.wav"), gain=1.0), 60),
+        ("Clap 909",    shape(S("PERCUSSIVE/9O9/9O9_CLAP.wav"), gain=0.7), 60),
+        ("Hat 909",     shape(S("PERCUSSIVE/9O9/9O9_CHH.wav"), gain=0.5), 60),
+        ("Open hat",    shape(S("PERCUSSIVE/9O9/9O9_OHH.wav"), 0.35, 0.1, 0.45), 60),
+        ("Rim 808",     shape(S("PERCUSSIVE/8O8/8O8_RIM.wav"), gain=0.6), 60),
+        ("Clave 808",   shape(S("PERCUSSIVE/8O8/8O8_CLAVA.wav"), gain=0.45), 60),
+        ("Ride 909",    shape(S("PERCUSSIVE/9O9/9O9_RIDE.wav"), 1.0, 0.4, 0.4), 60),
+        ("Roll bass",   pluck(S("SINGLECYCLE/C_SAW_LO.wav"), 0.18, 9, 0.5, 0.08, 1.7), 36),
+        ("Rave stab",   shape(S("MELODIC/CELLO_C_MIN.wav"), 0.32, 0.12, 0.8), 36),
+        ("Acid",        pluck(S("SINGLECYCLE/C_NOISYSAW_MID.wav"), 0.16, 12, 0.9, 0.12, 0.7), 60),
+        ("Crash 909",   shape(S("PERCUSSIVE/9O9/9O9_CRASH.wav"), 1.6, 0.6, 0.45), 60),
+        ("Snare 909",   shape(S("PERCUSSIVE/9O9/9O9_SD.wav"), gain=0.55), 60),
+    ])
+    KICK, CLAP, HAT, OHH, RIM, CLAVE, RIDE, BASS, STAB, ACID, CRASH, SNARE = range(1, 13)
+    put = song.put
+    roots = [43, 43, 41, 41]   # G2 G2 F2 F2: bass roots and stab chords (minor), per bar
+
+    def pattern(kick=True, clap=False, hats=True, ohh=False, perc=None, bass=False, stab=False,
+                acid=None, crash=False, roll=False, ride=False, fade_kick=False):
+        rows = song.empty()
+        for bar in range(4):
+            b, root = bar * 16, roots[bar]
+            if kick and not (fade_kick and bar == 3):
+                for s in (0, 4, 8, 12):
+                    put(rows, b + s, 0, 60, KICK, 64)
+            if clap:
+                for s in (4, 12):
+                    put(rows, b + s, 1, 60, CLAP, 54)
+            if hats:   # 16ths, offbeat 8ths accented
+                for s in range(16):
+                    put(rows, b + s, 2, 60, HAT, 38 if s % 4 == 2 else (20 if s % 2 else 26))
+            if ohh:
+                for s in (2, 6, 10, 14):
+                    put(rows, b + s, 3, 60, OHH, 36)
+            if perc == "rim":
+                for s, ins, v in ((3, RIM, 40), (7, CLAVE, 34), (10, RIM, 36), (13, CLAVE, 30), (15, RIM, 26)):
+                    put(rows, b + s, 4, 60 + (5 if ins == CLAVE else 0), ins, v)
+            elif perc == "ride":
+                for s in range(2, 16, 4):
+                    put(rows, b + s, 4, 60, RIDE, 30)
+            if bass:   # rolling 16ths that skip the kick
+                for s in range(16):
+                    if s % 4 == 0: continue
+                    put(rows, b + s, 5, root + (12 if s % 4 == 3 else 0), BASS, 50 if s % 4 == 2 else 38)
+            if stab:
+                for s, v in ((3, 44), (10, 40)) if stab is True else ((0, 46),):
+                    put(rows, b + s, 6, root + 12, STAB, v)
+        if acid:
+            for r, d, v in acid:
+                put(rows, r, 7, 55 + d, ACID, v)
+        if crash:
+            put(rows, 0, 3, 60, CRASH, 46)
+        if roll:   # snare roll on the last bar, every 16th in the last beat, getting louder
+            for k, s in enumerate(list(range(48, 56, 2)) + list(range(56, 64))):
+                put(rows, s, 1, 60, SNARE, 24 + 3 * k)
+        return rows
+
+    def acid_line(steps, notes, vols):
+        return [(r, notes[i % len(notes)], vols[i % len(vols)]) for i, r in enumerate(steps)]
+    riff = acid_line([r for r in range(64) if r % 16 in (0, 2, 3, 6, 8, 10, 11, 14)],
+                     [0, 12, 0, 3, 0, 7, 10, 12, 0, 12, 0, 3, 5, 3, 0, -2], [52, 34, 40, 44, 50, 36, 42, 38])
+    riff2 = acid_line([r for r in range(64) if r % 16 in (0, 1, 3, 4, 6, 9, 11, 12, 14, 15)],
+                      [0, 0, 12, 10, 7, 3, 0, 12, 15, 12], [54, 30, 44, 36, 46, 32, 40, 48, 36, 30])
+    sparse = acid_line(list(range(0, 64, 4)), [12, 10, 7, 3], [36, 30, 34, 28])
+    pats = [
+        pattern(hats=True, perc=None),                                                    # 1 intro
+        pattern(clap=True, ohh=True, perc="rim", bass=True, roll=True),                   # 2 build
+        pattern(clap=True, ohh=True, perc="rim", bass=True, stab=True, acid=riff, crash=True),   # 3 drop
+        pattern(kick=False, hats=False, stab="long", acid=sparse, roll=True),             # 4 breakdown
+        pattern(clap=True, ohh=True, perc="ride", bass=True, stab=True, acid=riff2, crash=True), # 5 drop 2
+        pattern(clap=True, perc="rim", bass=True, fade_kick=True),                        # 6 outro
+    ]
+    song.write(pats, [0, 1, 2, 2, 3, 4, 4, 5], dst)
+
+
 def main(src, out):
     S = lambda p: load(f"{src}/{p}")
     demo(S, f"{out}/PolyBrik_Demo.it")
     lofi(S, f"{out}/Rainy_Keys.it")
     chip(S, f"{out}/Square_Run.it")
+    techno(S, f"{out}/Night_Shift.it")
 
 
 if __name__ == "__main__":
