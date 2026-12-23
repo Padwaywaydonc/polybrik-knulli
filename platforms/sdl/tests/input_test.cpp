@@ -165,14 +165,14 @@ int main()
     assert(InputMap::joySource(*pro, "ls_left")->kind == JoyKind::AxisNeg && InputMap::joySource(*pro, "ls_down")->index == 1);
     assert(InputMap::joySource(*pro, "wheel_x")->kind == JoyKind::Wheel && InputMap::joySource(*pro, "wheel_y")->index == 4);
     assert(!InputMap::joySource(*brick, "wheel_x"));
-    // RG35XX Pro: pad from b3 (b0-b2 power and volume), digital L2 / R2, Menu (b11) is L4,
+    // RG35XX Pro (SDL 2.30.8 numbering): A b0, B b1, digital L2 / R2, Menu (b8) is L4,
     // no R4, Menu key, sticks or stick clicks; Menu + A is the action list (mod override)
-    assert(InputMap::joySource(*rg, "east")->index == 3 && InputMap::joySource(*rg, "south")->index == 4);
-    assert(InputMap::joySource(*rg, "west")->index == 5 && InputMap::joySource(*rg, "north")->index == 6);
-    assert(InputMap::joySource(*rg, "select")->index == 9 && InputMap::joySource(*rg, "start")->index == 10);
-    assert(InputMap::joySource(*rg, "f1")->index == 11);
-    assert(InputMap::joySource(*rg, "l2")->kind == JoyKind::Button && InputMap::joySource(*rg, "l2")->index == 13);
-    assert(InputMap::joySource(*rg, "r2")->kind == JoyKind::Button && InputMap::joySource(*rg, "r2")->index == 14);
+    assert(InputMap::joySource(*rg, "east")->index == 0 && InputMap::joySource(*rg, "south")->index == 1);
+    assert(InputMap::joySource(*rg, "west")->index == 2 && InputMap::joySource(*rg, "north")->index == 3);
+    assert(InputMap::joySource(*rg, "select")->index == 6 && InputMap::joySource(*rg, "start")->index == 7);
+    assert(InputMap::joySource(*rg, "f1")->index == 8);
+    assert(InputMap::joySource(*rg, "l2")->kind == JoyKind::Button && InputMap::joySource(*rg, "l2")->index == 10);
+    assert(InputMap::joySource(*rg, "r2")->kind == JoyKind::Button && InputMap::joySource(*rg, "r2")->index == 11);
     for (const char* id : { "f2", "menu", "l3", "r3", "ls_left", "wheel_x" })
         assert(!InputMap::joySource(*rg, id));
     assert(!strcmp(InputMap::target(*rg, *InputMap::brickBinding("east"), true), "list"));
@@ -555,24 +555,24 @@ int main()
             SDL_JoystickSetVirtualButton(vj, b, 1); in.pump(t);
             SDL_JoystickSetVirtualButton(vj, b, 0); in.pump(t + 1);
         };
-        tap(4, 10);                                   // B (bottom): Enter
-        tap(3, 20);                                   // A (right): the column key
+        tap(1, 10);                                   // B (bottom): Enter
+        tap(0, 20);                                   // A (right): the column key
         assert(g_log == P("enter") + R("enter") + P("column") + R("column"));
         g_log.clear();
-        SDL_JoystickSetVirtualButton(vj, 11, 1); in.pump(30);   // Menu held: L4
-        tap(3, 31);                                               // Menu + A: the action list
+        SDL_JoystickSetVirtualButton(vj, 8, 1); in.pump(30);    // Menu held: L4
+        tap(0, 31);                                               // Menu + A: the action list
         SDL_JoystickSetVirtualHat(vj, 0, SDL_HAT_UP); in.pump(40); // Menu + Up: Fn1
         SDL_JoystickSetVirtualHat(vj, 0, SDL_HAT_CENTERED); in.pump(41);
-        SDL_JoystickSetVirtualButton(vj, 11, 0); in.pump(42);
+        SDL_JoystickSetVirtualButton(vj, 8, 0); in.pump(42);
         assert(g_log == P("mod") + P("list") + R("list") + P("fn1") + R("fn1") + R("mod"));
         g_log.clear();
-        tap(13, 50); tap(14, 52); tap(7, 54); tap(8, 56);         // L2 R2 L1 R1: -10 +10 -1 +1
+        tap(10, 50); tap(11, 52); tap(4, 54); tap(5, 56);         // L2 R2 L1 R1: -10 +10 -1 +1
         assert(g_log == P("minus10") + R("minus10") + P("plus10") + R("plus10") + P("minus1") + R("minus1") + P("plus1") + R("plus1"));
         g_log.clear();
-        tap(5, 60); tap(6, 62);                                    // Y Shift, X Delete
+        tap(2, 60); tap(3, 62);                                    // Y Shift, X Delete
         assert(g_log == P("shift") + R("shift") + P("delete") + R("delete"));
         g_log.clear();
-        for (int b : { 0, 1, 2, 12, 15, 16 }) tap(b, 70);          // power, volume and unused: nothing
+        for (int b : { 9, 12, 13, 14, 15, 16 }) tap(b, 70);        // power, volume and unused: nothing
         assert(g_log.empty());
         SDL_JoystickClose(vj);
         SDL_JoystickDetachVirtual(devIndex);

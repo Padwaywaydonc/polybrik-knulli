@@ -65,16 +65,20 @@ Issues and pull requests are welcome. Good first contributions:
   legend profile (`Legend::kRg35xxPro`). Add a test block like the RG35XX Pro one in `tests/input_test.cpp`.
 - Read [AGENTS.md](../../../AGENTS.md) before changing code: it lists the rules for the vendored firmware.
 
-Build (macOS; the toolchain recipe is in `platforms/sdl/t32/toolchain/README.md`):
+Build: the quickest way needs only Docker (about 1 GB of disk; macOS or Linux, arm64 or x86_64):
 
 ```sh
-export T32_PREFIX=$HOME/x-tools/arm-gcc10-linux-gnueabihf/bin/arm-gcc10-linux-gnueabihf- T32_GLIBC=sysroot
-sh platforms/sdl/t32/deps.sh build-t32
-cmake -S platforms/sdl -B build-t32/app -DCMAKE_TOOLCHAIN_FILE=$PWD/platforms/sdl/cmake/t32-armhf.cmake -DT32_DEPS=$PWD/build-t32/deps
-cmake --build build-t32/app -j
-sh platforms/sdl/knulli/package.sh --stage-only     # build-knulli/PolyBrik-knulli.zip
-sh platforms/sdl/knulli/package.sh                  # or install on a device over SSH (KNULLI_HOST, default root@knulli.local)
+platforms/sdl/knulli/build-docker.sh             # build-knulli/PolyBrik-knulli.zip
+platforms/sdl/knulli/build-docker.sh --install   # and install it on a device over SSH (KNULLI_HOST, default root@knulli.local)
 ```
+
+It uses Arm's GCC 10.3 cross toolchain (the compiler generation of Polyend's synth archives, checksum-checked) in
+a Debian container, Debian buster's static glibc 2.28 and static SDL 2.30.8 / alsa-lib 1.1.9 (`t32/deps.sh`, which
+also applies `t32/sdl-gamepad-without-xy.patch`). The crosstool-NG recipe of the Brick release
+(`platforms/sdl/t32/toolchain/README.md`) works too; it needs about 30 GB of scratch space.
+
+Desktop build and tests (macOS, Homebrew GCC): see [AGENTS.md](../../../AGENTS.md). Run `build-host/tests/input_test`
+and `legend_test`, and `platforms/sdl/golden/replay.sh` to check that the Brick screens did not change.
 
 ## Licenses
 
