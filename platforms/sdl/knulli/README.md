@@ -44,19 +44,32 @@ highlighted entry directly.
 The rest of the firmware works as in the Polyend Tracker Mini manual. See the main
 [README](../../../README.md) for the Brick key map this one is based on.
 
-## Demo song
+## Demo songs
 
-New to trackers? Load the demo: **File > Import Mod > PolyBrik_Demo.it > B (Enter)**. It replaces the
-open project, so save yours first, and keep the demo with File > Save As. Press Start to play the
-pattern, or go to the Song screen and press Song Play for the whole song (about a minute).
+Three short songs ship in `Mod/` on the SD card. Load one with **File > Import Mod > the song > B
+(Enter)**: File is Y held, then Menu + Down, and Import Mod is in the Menu + A list. Importing
+replaces the open project, so save yours first, and keep a song with File > Save As. Start plays
+the pattern; for the whole song, open the Song page (Y held, Menu + Up) and pick Song Play.
+
+| Song | Style | What to look at |
+|---|---|---|
+| `PolyBrik_Demo.it` | 100 BPM groove, A minor | a song built up from intro to full to breakdown |
+| `Rainy_Keys.it` | 80 BPM lo-fi hip hop, D minor | chords spread over three tracks, ghost notes, volume dynamics |
+| `Square_Run.it` | 140 BPM chiptune, E minor | single-cycle waves as synths, a chord as a fast arpeggio |
 
 A tracker reads top to bottom: each row is a step (a 16th note here), each column a track. A row
 holds a note (C5), the instrument number (01-09) and an effect such as V 39 (volume). Patterns are
-4 bars long; the Song screen lists the order they play in (1 2 3 3 4 3 2). Read
-`Mod/PolyBrik_Demo.txt` on the SD card for what each track and pattern does.
+4 bars long; the Song screen lists the order they play in. Each song has a `.txt` next to it that
+explains its tracks and patterns.
 
-The demo is built from the factory samples by `platforms/sdl/demo/make_demo_it.py` (an Impulse
-Tracker file, the format Tracker CE imports), and is public domain.
+The songs are built from the factory samples by `platforms/sdl/demo/make_demo_it.py` (Impulse
+Tracker files, a format Tracker CE imports) and are public domain.
+
+Your own songs: Tracker CE imports ProTracker `.mod` (4 channels, the best fit: notes and the main
+effects come across) and Impulse Tracker `.it` (instrument mode, uncompressed samples, up to 8
+channels, effects dropped). XM and S3M are not supported. Copy them into `polybrik/Mod/` over the
+Knulli network share. Check a song's license before sharing it; The Mod Archive (modarchive.org)
+shows one on each song's page.
 
 ## Known limitations
 

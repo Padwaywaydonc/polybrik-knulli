@@ -1,0 +1,18 @@
+Square Run: chiptune, 140 BPM, E minor, under a minute. Chords Em - C - G - D.
+
+Open it: File > Import Mod > Square_Run.it (replaces the open project; save yours first).
+
+  Pattern 1  intro: triangle bass and arpeggio
+  Pattern 2  groove: drums and a buzzy riff join
+  Pattern 3  lead: square-wave melody and a crash
+  Pattern 4  half-time: slower kick, no arpeggio
+  Song       1 2 3 3 4 3 2
+
+  Track 1 kick   Track 4 triangle bass (octave jumps)   Track 7 buzz riff
+  Track 2 snare  Track 5 arpeggio (a new note every step) Track 8 crash
+  Track 3 hat    Track 6 square lead
+
+The instruments are tiny single-cycle waves (SINGLECYCLE samples): a tracker plays one cycle
+over and over to make a synth tone. Track 5 shows the classic chip trick: a chord played as
+a fast arpeggio on one track.
+Made from the PolyBrik factory samples by platforms/sdl/demo/make_demo_it.py; public domain (CC0).

@@ -251,12 +251,13 @@ def lofi(S, dst):
             if bass:
                 for s, d, v in ((0, 0, 60), (6, 0, 40), (10, 7, 44), (14, 12, 36)):
                     put(rows, b + s, 3, root + d, BASS, v)
+            lift = 0 if drums else 14   # without drums the keys carry the section
             if keys:   # chord on the one, a softer stab on the "and" of 2
                 for i, n in enumerate(voices):
-                    put(rows, b + 0, 4 + i, n, PIANO, 46 - 4 * i)
-                    put(rows, b + 6, 4 + i, n, PIANO, 26 - 2 * i)
+                    put(rows, b + 0, 4 + i, n, PIANO, 46 - 4 * i + lift)
+                    put(rows, b + 6, 4 + i, n, PIANO, 26 - 2 * i + lift)
             if strings:
-                put(rows, b, 7, voices[1] - 12, STR, 34)
+                put(rows, b, 7, voices[1] - 12, STR, 50)
         if melody:
             for r, midi, v in melody:
                 put(rows, r, 7, midi, PIANO, v)
